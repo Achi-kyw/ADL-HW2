@@ -4,7 +4,7 @@ from tqdm import tqdm
 from transformers import AutoModelForCausalLM, AutoTokenizer
 import json
 from peft import PeftModel
-from utils import get_prompt, get_bnb_config
+from utils import get_prompt, get_bnb_config, get_zeroshot_prompt
 import argparse
 
 
@@ -15,7 +15,7 @@ def perplexity(
     max_length=2048,
 ):
     data_size = len(data)
-    instructions = [get_prompt(x["instruction"]) for x in data]
+    instructions = [get_zeroshot_prompt(x["instruction"]) for x in data]
     outputs = [x["output"] for x in data]
 
     # Tokenize data
@@ -88,8 +88,8 @@ if __name__ == "__main__":
     parser.add_argument(
         "--test_data_path",
         type=str,
-        default="",
-        required=True,
+        default="data/new_public_test.json",
+        # required=True,
         help="Path to test data.",
     )
     args = parser.parse_args()
@@ -104,6 +104,8 @@ if __name__ == "__main__":
             quantization_config=bnb_config,
         )
         tokenizer = AutoTokenizer.from_pretrained(args.base_model_path)
+        if args.base_model_path == "yentinglin/Llama-3.1-Taiwan-8B":
+            model.resize_token_embeddings(len(tokenizer)+1)
         if tokenizer.pad_token_id is None:
             tokenizer.pad_token_id = tokenizer.eos_token_id
         if tokenizer.bos_token_id is None:
@@ -122,7 +124,7 @@ if __name__ == "__main__":
             tokenizer.bos_token_id = tokenizer.eos_token_id
 
     # Load LoRA
-    model = PeftModel.from_pretrained(model, args.peft_path)
+    # model = PeftModel.from_pretrained(model, args.peft_path)
 
     with open(args.test_data_path, "r") as f:
         data = json.load(f)
