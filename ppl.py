@@ -4,7 +4,7 @@ from tqdm import tqdm
 from transformers import AutoModelForCausalLM, AutoTokenizer
 import json
 from peft import PeftModel
-from utils import get_prompt, get_bnb_config, get_zeroshot_prompt
+from utils import get_prompt, get_bnb_config, get_zeroshot_prompt, get_fourshot_prompt
 import argparse
 
 
@@ -15,7 +15,7 @@ def perplexity(
     max_length=2048,
 ):
     data_size = len(data)
-    instructions = [get_zeroshot_prompt(x["instruction"]) for x in data]
+    instructions = [get_prompt(x["instruction"]) for x in data]
     outputs = [x["output"] for x in data]
 
     # Tokenize data
@@ -124,7 +124,7 @@ if __name__ == "__main__":
             tokenizer.bos_token_id = tokenizer.eos_token_id
 
     # Load LoRA
-    # model = PeftModel.from_pretrained(model, args.peft_path)
+    model = PeftModel.from_pretrained(model, args.peft_path)
 
     with open(args.test_data_path, "r") as f:
         data = json.load(f)
