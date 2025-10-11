@@ -4,10 +4,12 @@
 
 ```
 bash ./download.sh
-bash ./run.sh /path/to/context.json /path/to/test.json /path/to/pred/prediction.csv
+bash ./run.sh /path/to/model-folder /path/to/adapter_checkpoint /path/to/input.json /path/to/output.json
 ```
 
-Note that download.sh does not include the unzip command due to the limitation of homework. You should unzip the file by yourself if you do not execute run.sh.
+bash ./run.sh Qwen/Qwen3-4B adapter_checkpoint public_test.json output.json
+
+Note that download.sh only contains download command.
 
 ## Environment
 
@@ -21,24 +23,15 @@ pip install -r requirements.txt
 
 ## Train
 
-Before training, you should process data to make the instruction unified
 
 ```
-python process_data.py
-```
-Then, you should have `context.json`, `valid.json`, `train.json`, `test.json`, `valid_span.json`, `train_span.json`
-
-You can setup your own configuration if needed
-
-```
-python paragraph.py --output_dir paragraph_lert
-python span.py --output_dir span_lert
+bash ./run.sh /path/to/model-folder /path/to/train.json /path/to/output
 ```
 
 ## Test Perplexity
 
 ```
-python ppl.py --base_model_path ${1} --peft_path ${2} --test_data_path tmp.json
+python3 ppl.py --base_model_path /path/to/`Qwen/Qwen3-4B` --peft_path /path/to/adapter_checkpoint/under/your/folder  --test_data_path /path/to/input/data
 ```
 
 ## Output

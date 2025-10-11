@@ -37,7 +37,6 @@ def predict(
             pred = tokenizer.batch_decode(generate.detach().cpu().numpy(), skip_special_tokens=True)
             pred = pred[0].split('>>')[-1]
             outs.append(pred)
-            print(pred)
 
     for index,d in enumerate(data):
         d['output'] = outs[index]
