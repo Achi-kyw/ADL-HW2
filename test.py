@@ -11,7 +11,7 @@ def predict(
     model,
     tokenizer,
     data,
-    max_length=2048,
+    max_length=4096,
     pred_file='prediction.json'
 ):
     data_size = len(data)
@@ -33,10 +33,20 @@ def predict(
         attn_mask = tokenized_instructions["attention_mask"][i].unsqueeze(0).to(model.device)
 
         with torch.no_grad():
-            generate = model.generate(input_ids=input_ids, attention_mask=attn_mask)
-            pred = tokenizer.batch_decode(generate.detach().cpu().numpy(), skip_special_tokens=True)
-            pred = pred[0].split('>>')[-1]
-            outs.append(pred)
+            generate = model.generate(
+                input_ids=input_ids,
+                attention_mask=attn_mask,
+                max_new_tokens=512,
+                do_sample=True,
+                top_p=0.9,
+                temperature=0.6,
+                eos_token_id=tokenizer.eos_token_id
+            )
+            output_tokens = generate[0][len(input_ids[0]):]
+            pred = tokenizer.decode(output_tokens, skip_special_tokens=True)
+            
+            outs.append(pred.strip())
+            print(pred)
 
     for index,d in enumerate(data):
         d['output'] = outs[index]
